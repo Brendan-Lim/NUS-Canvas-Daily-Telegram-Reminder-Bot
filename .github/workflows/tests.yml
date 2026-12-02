@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: python-tests-${{ github.workflow }}-${{ github.ref }}
+  group: python-tests-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -31,6 +31,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - name: Install dependencies
+        id: dependencies
         run: >-
           python -m pip install --only-binary=:all: --require-hashes -r requirements-dev.txt
       - name: Run unit tests (no secrets needed)
@@ -41,10 +42,12 @@ jobs:
           ruff check .
           ruff format --check .
           python tools/scan_secrets.py
-      - name: Dependency vulnerability audit
-        run: |
-          pip-audit --require-hashes --disable-pip -r requirements.txt
-          pip-audit --require-hashes --disable-pip -r requirements-dev.txt
+      - name: Audit runtime dependencies
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: pip-audit --require-hashes --disable-pip -r requirements.txt
+      - name: Audit development dependencies
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: pip-audit --require-hashes --disable-pip -r requirements-dev.txt
       - name: Validate workflow syntax
         run: |
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
