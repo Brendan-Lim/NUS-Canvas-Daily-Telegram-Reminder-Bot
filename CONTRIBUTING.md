@@ -20,6 +20,10 @@ pip-compile --generate-hashes --strip-extras requirements.in --output-file requi
 pip-compile --generate-hashes --strip-extras --allow-unsafe requirements-dev.in --output-file requirements-dev.txt
 ```
 
+Regenerate and audit both lockfiles when updating runtime dependencies. If several
+locked packages fail the vulnerability audit, update the affected set together:
+an unrelated single-package bump still fails while other vulnerable pins remain.
+
 Review licenses, advisories, version changes, and resulting hashes before merging
 Dependabot updates. Runtime packages use Apache-2.0 (Requests), MPL-2.0 (certifi),
 MIT (charset-normalizer, urllib3), and BSD-3-Clause (idna); retain their notices.
