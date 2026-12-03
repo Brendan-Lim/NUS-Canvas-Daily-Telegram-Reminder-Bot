@@ -325,11 +325,18 @@ With a virtual environment created as in Quick Start:
 .venv/bin/python -m compileall -q reminder.py tools tests
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
+.venv/bin/pip-audit --require-hashes --disable-pip -r requirements.txt
 .venv/bin/pip-audit --require-hashes --disable-pip -r requirements-dev.txt
 .venv/bin/python tools/scan_secrets.py
 ```
 
 On Windows use `.\.venv\Scripts\python.exe` and the corresponding executables instead. Runtime packages and transitives are hash-pinned; Dependabot proposes Python and action updates.
+
+The Python tests workflow also runs every Monday at 02:17 UTC (10:17 Singapore time)
+and supports manual dispatch. It audits both lockfiles without production secrets;
+the daily reminder workflow does not run these development checks. Dependabot groups
+Python version updates and security updates into separate PRs so related fixes can
+be reviewed together.
 
 All tests use fictional data and mock network/CLI calls. They establish local behavior, **not live NUS Canvas or Telegram compatibility**. Verify your own account, endpoint permissions, pairing, secret provisioning, and delivery with a manual workflow run.
 
